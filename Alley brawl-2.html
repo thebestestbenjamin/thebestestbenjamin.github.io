@@ -1,0 +1,142 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Alley brawl</title>
+<meta name="claude:search" content="A two-player local fighting game for one keyboard. Pick from twenty fighters, each with different health, speed and a special move such as fireballs, a dash, a ground slam, a teleport backstab or a heal. Best of three rounds with jumping, special moves and a round timer. Like a simple Street Fighter style brawler.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one column. Roster grid for character select, then a 2:1 arena with controls reference below.
+   One committed dark look so the arena colors carry the page. */
+:root {
+  --bg: #101117;
+  --panel: #181a22;
+  --line: #2a2d38;
+  --fg: #ecebe6;
+  --muted: #9ba0ab;
+  --p1: #ff6a3d;
+  --p2: #3dc9ff;
+  --display: 'Russo One', 'Arial Black', system-ui, sans-serif;
+  --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-block: 20px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.shell { max-width: 900px; margin-inline: auto; display: flex; flex-direction: column; gap: 16px; }
+h1 { font-family: var(--display); font-size: 30px; line-height: 1; margin: 0; font-weight: 400; letter-spacing: 0.02em; }
+.tag { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+
+.status { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pstat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+.pstat b { font-family: var(--display); font-weight: 400; font-size: 17px; display: block; }
+.pstat.p1 b { color: var(--p1); }
+.pstat.p2 b { color: var(--p2); }
+.pstat span { color: var(--muted); font-size: 13px; }
+
+.roster { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.card {
+  position: relative; background: var(--panel); border: 2px solid var(--line); border-radius: 10px;
+  padding: 12px 10px 12px; display: grid; gap: 8px; justify-items: center; min-width: 0; align-content: start;
+}
+.card canvas { width: 84px; height: 126px; display: block; }
+.card h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 19px; line-height: 1; }
+.card .role { margin: -4px 0 0; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+.card.c1 { border-color: var(--p1); }
+.card.c2 { border-color: var(--p2); }
+.card.c1.c2 { border-color: var(--p1); box-shadow: 0 0 0 2px var(--p2); }
+.badge {
+  display: none; position: absolute; top: 8px; font: 400 12px var(--display); padding: 2px 8px; border-radius: 4px;
+  border: 2px solid; background: transparent;
+}
+.b1 { left: 8px; color: var(--p1); border-color: var(--p1); }
+.b2 { right: 8px; color: var(--p2); border-color: var(--p2); }
+.c1 .b1, .c2 .b2 { display: block; }
+.l1 .b1 { background: var(--p1); color: #1a0c05; }
+.l2 .b2 { background: var(--p2); color: #04141c; }
+.stats { width: 100%; display: grid; gap: 4px; }
+.row { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.meter { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.meter i { display: block; height: 100%; background: #c9ccd4; }
+.sp { width: 100%; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.sp strong { color: var(--fg); font-weight: 600; }
+
+.stage { position: relative; width: 100%; aspect-ratio: 2 / 1; border-radius: 10px; overflow: hidden; background: #1b1030; border: 1px solid var(--line); }
+.stage canvas { display: block; width: 100%; height: 100%; }
+.overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(16, 17, 23, 0.72); padding: 12px; }
+.panel { text-align: center; display: grid; gap: 10px; justify-items: center; }
+.panel h2 { font-family: var(--display); font-weight: 400; font-size: clamp(24px, 6vw, 42px); line-height: 1.05; margin: 0; }
+.panel p { margin: 0; color: #d7d5cf; font-size: clamp(12px, 2.6vw, 15px); }
+.btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.btn { font: 400 15px var(--display); border: 0; border-radius: 8px; padding: 10px 18px; cursor: pointer; background: var(--fg); color: #14161a; }
+.btn.alt { background: transparent; color: var(--fg); border: 2px solid var(--line); }
+.btn:hover { filter: brightness(1.1); }
+.btn:focus-visible { outline: 2px solid var(--p2); outline-offset: 2px; }
+
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.ctl { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+.ctl h4 { margin: 0 0 6px; font-family: var(--display); font-weight: 400; font-size: 15px; }
+.ctl.p1 h4 { color: var(--p1); }
+.ctl.p2 h4 { color: var(--p2); }
+.ctl ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; color: var(--muted); font-size: 13px; }
+kbd { font: 600 11px var(--body); background: var(--bg); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; color: var(--fg); }
+.note { margin: 0; color: var(--muted); font-size: 12px; }
+@media (max-width: 520px) { .status { grid-template-columns: 1fr; } }
+</style>
+
+<main class="shell">
+  <header>
+    <h1>Alley brawl</h1>
+    <p class="tag">Two players, one keyboard, twenty fighters. First to win two rounds.</p>
+  </header>
+
+  <section id="select" aria-label="Choose your fighters">
+    <div class="status">
+      <div class="pstat p1" id="s1"></div>
+      <div class="pstat p2" id="s2"></div>
+    </div>
+    <div class="roster" id="roster" style="margin-top:10px"></div>
+  </section>
+
+  <section id="fight" hidden aria-label="Arena">
+    <div class="stage">
+      <canvas id="c" aria-label="Fighting arena"></canvas>
+      <div class="overlay" id="overlay" hidden>
+        <div class="panel">
+          <h2 id="ovTitle"></h2>
+          <p id="ovBody"></p>
+          <div class="btns">
+            <button class="btn" id="rematch" type="button">Rematch</button>
+            <button class="btn alt" id="change" type="button">Change fighters</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <div class="ctl p1">
+      <h4>Player 1</h4>
+      <ul>
+        <li><kbd>A</kbd> <kbd>D</kbd> move / pick &nbsp; <kbd>W</kbd> jump</li>
+        <li><kbd>F</kbd> punch / lock in &nbsp; <kbd>G</kbd> special</li>
+      </ul>
+    </div>
+    <div class="ctl p2">
+      <h4>Player 2</h4>
+      <ul>
+        <li><kbd>←</kbd> <kbd>→</kbd> move / pick &nbsp; <kbd>↑</kbd> jump</li>
+        <li><kbd>K</kbd> punch / lock in &nbsp; <kbd>L</kbd> special</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">Needs a keyboard with two people at it. There is no blocking, so jumping is your defense. It dodges ground attacks and low shots.</p>
+</main>
+
+<script src="Alley brawl-2.js"></script>
+
+</body></html>
